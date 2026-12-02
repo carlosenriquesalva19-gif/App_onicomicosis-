@@ -1,0 +1,6 @@
+path: C:/Users/asus/Desktop/App movil/OnyCare-IA/nail_detection_dataset
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: nail

@@ -1,0 +1,25 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "onicoscaner",
+          "appId": "1:537969925033:android:bbb9082fc9be1bba1602b8",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "onicoscaner",
+          "configurations": {
+            "android": "1:537969925033:android:bbb9082fc9be1bba1602b8",
+            "web": "1:537969925033:web:81d24e6cbbd888441602b8"
+          }
+        }
+      }
+    }
+  }
+}

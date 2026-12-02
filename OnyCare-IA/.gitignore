@@ -1,0 +1,28 @@
+# Entornos virtuales
+venv/
+.venv/
+env/
+
+# Salidas de entrenamiento y modelos temporales
+runs/
+*.pt
+*.onnx
+*.tflite
+*.part
+
+# Cachés generadas por Ultralytics / PyTorch / Python
+.yolo/
+*.cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Dataset procesado (se puede reconstruir desde nail_disease_dataset/)
+dataset/
+
+# Configuraciones de IDEs y SO
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

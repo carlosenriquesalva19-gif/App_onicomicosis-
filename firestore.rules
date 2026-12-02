@@ -1,0 +1,134 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
+    }
+
+    function isActiveUser() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active';
+    }
+
+    function accountIsNotSuspended() {
+      return signedIn()
+        && (
+          !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('status', 'active') != 'suspended'
+        );
+    }
+
+    match /admins/{userId} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == userId);
+      allow write: if false;
+    }
+
+    match /users/{userId} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == userId);
+      allow create: if isAdmin() || (
+        signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.status == 'active'
+        && request.resource.data.keys().hasOnly(['email', 'name', 'status', 'createdAt', 'updatedAt', 'profilePhotoBytes'])
+      );
+      allow update: if isAdmin() || (
+        signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'name', 'updatedAt', 'profilePhotoBytes'])
+      ) || (
+        signedIn()
+        && request.auth.uid == userId
+        && resource.data.status == null
+        && request.resource.data.status == 'active'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Datos personales de seguimiento; las fotos solo las puede leer su dueño.
+    match /users/{userId}/{collectionName}/{documentId} {
+      allow read: if signedIn() && request.auth.uid == userId
+        && collectionName in ['scans', 'observations', 'reminders'];
+      allow create: if accountIsNotSuspended()
+        && request.auth.uid == userId
+        && collectionName in ['scans', 'observations', 'reminders']
+        && (
+          (collectionName == 'scans'
+            && request.resource.data.keys().hasOnly(['photoBytes', 'nail', 'createdAt', 'modelStatus', 'diagnosis', 'confidence', 'probabilities', 'inferenceMs'])
+            && 'photoBytes' in request.resource.data
+            && request.resource.data.nail is string
+            && request.resource.data.modelStatus in ['not_integrated', 'analyzed'])
+          || (collectionName == 'observations'
+            && request.resource.data.keys().hasOnly(['note', 'createdAt'])
+            && request.resource.data.note is string
+            && request.resource.data.note.size() <= 500)
+          || (collectionName == 'reminders'
+            && request.resource.data.keys().hasOnly(['title', 'remindAt', 'notificationId', 'createdAt'])
+            && request.resource.data.title is string
+            && request.resource.data.remindAt is timestamp)
+        );
+      allow delete: if signedIn() && request.auth.uid == userId
+        && collectionName in ['scans', 'observations', 'reminders'];
+      allow update: if false;
+    }
+
+    match /care_tips/{tipId} {
+      allow read: if isAdmin() || resource.data.published == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if isAdmin() || resource.data.published == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /support_requests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isActiveUser()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.keys().hasOnly(['userId', 'email', 'message', 'status', 'createdAt']);
+      allow update, delete: if isAdmin();
+    }
+
+    match /privacy_requests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isActiveUser()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.type in ['delete_account', 'export_data']
+        && request.resource.data.keys().hasOnly(['userId', 'email', 'type', 'status', 'createdAt']);
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /app_events/{eventId} {
+      allow read: if isAdmin();
+      allow create: if isActiveUser()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.type == 'app_open'
+        && request.resource.data.keys().hasOnly(['userId', 'type', 'createdAt']);
+      allow update, delete: if false;
+    }
+
+    match /app_errors/{errorId} {
+      allow read: if isAdmin();
+      allow create: if isActiveUser()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['userId', 'message', 'createdAt']);
+      allow update, delete: if false;
+    }
+
+    match /admin_logs/{logId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

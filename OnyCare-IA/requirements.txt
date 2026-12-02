@@ -1,0 +1,7 @@
+ultralytics==8.4.211
+fastapi
+uvicorn
+python-multipart
+onnx
+# PyTorch con aceleración CUDA (opcional para entrenar en GPU):
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124

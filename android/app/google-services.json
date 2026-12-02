@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "537969925033",
+    "project_id": "onicoscaner",
+    "storage_bucket": "onicoscaner.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:537969925033:android:bbb9082fc9be1bba1602b8",
+        "android_client_info": {
+          "package_name": "com.example.app_movil"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "537969925033-dd0sfum6jv260lhhb0b3hmnq0fohhnl2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.app_movil",
+            "certificate_hash": "0e37a28718b5bcc1686887abe0f30357e86066ce"
+          }
+        },
+        {
+          "client_id": "537969925033-9kgrjhjopv1bn4t0e4rfvgnnhkuotn55.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD49zx8KUHuQw3Q1Nuni-4wzGu9j6zgaEA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "537969925033-9kgrjhjopv1bn4t0e4rfvgnnhkuotn55.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
